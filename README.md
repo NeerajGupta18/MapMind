@@ -1,81 +1,159 @@
-# MapMind 🗺️
-**Autonomous Map Data Validation Agent** | Portfolio Project for HERE Technologies (Job ID: 2026-81360)
+# 🗺️ MapMind: Autonomous Map Data Validation Agent
+
+<div align="center">
+
+### 🤖 LangGraph-Powered Agentic AI for Real-Time OpenStreetMap Quality Analysis
+
+![PYTHON](https://img.shields.io/badge/PYTHON-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
+![LANGGRAPH](https://img.shields.io/badge/LANGGRAPH-0.1.x-FF6B35?style=flat-square)
+![FASTAPI](https://img.shields.io/badge/FASTAPI-0.111-009688?style=flat-square&logo=fastapi&logoColor=white)
+![REACT](https://img.shields.io/badge/REACT-18-61DAFB?style=flat-square&logo=react&logoColor=black)
+![OSM](https://img.shields.io/badge/OpenStreetMap-Overpass_API-7EBC6F?style=flat-square&logo=openstreetmap&logoColor=white)
+![TESTS](https://img.shields.io/badge/TESTS-20_passing-22c55e?style=flat-square)
+![STATUS](https://img.shields.io/badge/STATUS-COMPLETED-22c55e?style=flat-square)
+
+</div>
 
 ---
 
-## What This Is
+## 📌 Overview
 
-MapMind is an agentic AI system that validates OpenStreetMap data quality for any city in the world. It uses a **LangGraph state machine** to orchestrate a multi-step pipeline: resolving city locations, fetching live OSM data, running geometric and completeness checks on roads and POIs, generating a quality report, and producing an LLM-powered expert analysis.
+**MapMind** is a fully autonomous agentic AI system that validates OpenStreetMap data quality for any city in the world — no human in the loop.
 
-This project directly targets HERE Technologies' requirement for *"agentic AI concepts"* and *"intelligent agents that analyze map data."*
+Most map validation tools are static scripts that run one check at a time. MapMind takes a completely different approach: it deploys a **LangGraph state machine** that autonomously fetches live OSM data, runs multi-layer geometric and completeness validation across roads and POIs, self-corrects when queries fail, generates a structured quality report, and produces an LLM-powered expert analysis — all in one pipeline triggered by a single city name.
+
+The output is an **A–F quality grade**, a breakdown of every issue type detected, flagged POI coordinates mapped to a bounding-box preview, and actionable recommendations for map data improvement — all served through a React dashboard backed by a FastAPI + SSE streaming backend.
+
+It combines:
+
+- 🧠 **Agentic reasoning** — LangGraph orchestrates 6 sequential tool nodes with conditional routing and self-correction loops
+- 🗺️ **Live map data** — Overpass API queries fetch real road and POI data for any city in real time
+- ⚡ **Async streaming** — Server-Sent Events push step-by-step agent progress to the frontend as it happens
+- 🧪 **Full test coverage** — 20 pytest unit tests across all tool functions, all passing
 
 ---
 
-## Architecture
+## 🏗️ Architecture
 
 ```
 User Query (city name)
         │
         ▼
-┌─────────────────────────────────────────────────────────┐
-│  LangGraph Validation Agent (agents/validation_agent.py) │
-│                                                          │
-│  [resolve_city] → [fetch_data] → [validate_roads]       │
-│                                       ↓                  │
-│                   [llm_summary] ← [generate_report]      │
-│                                  ← [validate_pois]       │
-└─────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│         LangGraph Validation Agent                           │
+│                                                              │
+│  [resolve_city] ──► [fetch_data] ──► [validate_roads]       │
+│       │                 │                    │               │
+│  Nominatim          Overpass API       Geometry checks       │
+│  geocoding          roads + POIs       missing names,        │
+│  + retry logic      + bbox clamp       dup nodes, zero-len   │
+│                                              │               │
+│                                       [validate_pois]        │
+│                                       Required tags,         │
+│                                       Null Island,           │
+│                                       coord validation       │
+│                                              │               │
+│                                      [generate_report]       │
+│                                       A–F grade,             │
+│                                       issue breakdown,       │
+│                                       recommendations        │
+│                                              │               │
+│                                       [llm_summary]          │
+│                                       Expert analysis        │
+│                                       via LangChain          │
+└──────────────────────────────────────────────────────────────┘
         │
         ▼
- FastAPI backend (api/main.py)
-  POST /validate     → kicks off async job
-  GET  /jobs/{id}    → poll status
-  GET  /stream/{id}  → SSE real-time updates
+ FastAPI Backend (api/main.py)
+  POST /validate     →  kick off async validation job
+  GET  /jobs/{id}    →  poll job status + report
+  GET  /stream/{id}  →  SSE real-time step updates
         │
         ▼
- React frontend (frontend/src/App.jsx)
-  - Live step progress feed
-  - Score dashboard (grade A–F)
-  - Issue breakdown charts
-  - SVG map preview of flagged POIs
-  - LLM expert analysis tab
+ React Frontend (frontend/src/App.jsx)
+  ├── Live agent step feed (SSE-powered)
+  ├── Animated grade ring  (A–F with score)
+  ├── Road + POI issue breakdown bars
+  ├── SVG bounding-box map of flagged POIs
+  └── LLM expert analysis tab
 ```
-
-## Agent Tool Nodes
-
-| Node | Tool | Description |
-|------|------|-------------|
-| `resolve_city` | `get_city_bbox()` | Nominatim geocoding → bounding box |
-| `fetch_data` | `fetch_osm_data()` | Overpass API → roads + POIs |
-| `validate_roads` | `validate_road_geometry()` | Geometry anomalies, missing names |
-| `validate_pois` | `check_poi_completeness()` | Required tag completeness |
-| `generate_report` | `generate_report()` | Aggregate scoring + recommendations |
-| `llm_summary` | LangChain LLM | Expert analysis of findings |
-
-## Self-Correction Loops
-
-- **City resolution**: If Nominatim fails, retries with simplified name (strips country suffix)
-- **Data fetch**: If Overpass times out, retries with a slightly wider bounding box
-- **LLM fallback**: If no API key is set, gracefully falls back to a template analysis
 
 ---
 
-## Stack
+## 🤖 Agent Tool Nodes
+
+| Node | Tool Function | What It Does |
+|------|--------------|--------------|
+| `resolve_city` | `get_city_bbox()` | Nominatim geocoding → lat/lon bounding box. Retries with simplified name on failure. |
+| `fetch_data` | `fetch_osm_data()` | Overpass API query for roads + POIs. Clamps bbox to ~5km², retries wider on timeout. |
+| `validate_roads` | `validate_road_geometry()` | Checks for missing names, duplicate nodes, zero-length segments, missing highway tags. |
+| `validate_pois` | `check_poi_completeness()` | Checks required tags per amenity type, Null Island coords, invalid lat/lon ranges. |
+| `generate_report` | `generate_report()` | Aggregates findings into A–F grade, issue breakdown, flagged POI list, recommendations. |
+| `llm_summary` | LangChain + OpenAI/Groq | Generates a 3-paragraph expert analysis of findings in context of map data quality. |
+
+---
+
+## 🔁 Self-Correction Loops
+
+MapMind doesn't just fail silently — it reasons about failure and retries intelligently:
+
+- **City resolution**: If Nominatim can't find `"Pune, India"`, retries with `"Pune"` (strips country suffix)
+- **Data fetch**: If Overpass API times out on a tight bbox, retries with a slightly wider bounding box
+- **LLM fallback**: If no API key is configured, falls back to a structured template analysis so the pipeline never breaks
+
+---
+
+## 🧪 Tests
+
+```bash
+cd backend
+python -m pytest tests/ -v
+```
+
+```
+PASSED  TestValidateRoadGeometry::test_clean_named_road
+PASSED  TestValidateRoadGeometry::test_missing_name_on_primary
+PASSED  TestValidateRoadGeometry::test_footway_no_name_is_valid
+PASSED  TestValidateRoadGeometry::test_duplicate_nodes
+PASSED  TestValidateRoadGeometry::test_zero_length_segment
+PASSED  TestValidateRoadGeometry::test_missing_highway_tag
+PASSED  TestCheckPoiCompleteness::test_complete_restaurant
+PASSED  TestCheckPoiCompleteness::test_restaurant_missing_cuisine
+PASSED  TestCheckPoiCompleteness::test_poi_missing_name
+PASSED  TestCheckPoiCompleteness::test_poi_null_island
+PASSED  TestCheckPoiCompleteness::test_parking_no_name_is_ok
+PASSED  TestCheckPoiCompleteness::test_invalid_coordinates
+PASSED  TestGenerateReport::test_perfect_data
+PASSED  TestGenerateReport::test_all_bad_data
+PASSED  TestGenerateReport::test_mixed_data_grade
+PASSED  TestGenerateReport::test_report_has_recommendations
+PASSED  TestGenerateReport::test_empty_data
+PASSED  TestHaversine::test_same_point
+PASSED  TestHaversine::test_known_distance
+PASSED  TestHaversine::test_equator_degree
+
+20 passed in 0.14s
+```
+
+---
+
+## 🛠️ Stack
 
 | Layer | Technology |
 |-------|-----------|
 | Agent orchestration | LangGraph 0.1.x |
-| LLM integration | LangChain + OpenAI/Groq |
+| LLM integration | LangChain + OpenAI / Groq (llama3-8b) |
 | Map data | OpenStreetMap via Overpass API |
 | Geocoding | Nominatim |
-| Backend API | FastAPI + uvicorn |
-| Async streaming | Server-Sent Events |
-| Testing | pytest (20 tests, 100% pass) |
+| Backend API | FastAPI 0.111 + uvicorn |
+| Async streaming | Server-Sent Events (SSE) |
+| Testing | pytest — 20 tests, 100% pass |
 | Frontend | React 18 + Vite |
+| Geometry math | Haversine formula (pure Python) |
 
 ---
 
-## Setup
+## ⚙️ Setup
 
 ### Backend
 
@@ -83,12 +161,12 @@ User Query (city name)
 cd backend
 pip install -r requirements.txt
 
-# Optional: set LLM API key for AI analysis
+# Optional: add LLM API key for AI expert analysis
 export OPENAI_API_KEY=sk-...
-# or
+# or (free tier)
 export GROQ_API_KEY=gsk_...
 
-# Start the API
+# Start the API server
 python api/main.py
 # → http://localhost:8000
 ```
@@ -102,33 +180,42 @@ npm run dev
 # → http://localhost:5173
 ```
 
-### Run Tests
+### One-click start (Windows)
 
 ```bash
-cd backend
-python -m pytest tests/ -v
-# 20 tests, all passing
+start.bat
+```
+
+### One-click start (Mac/Linux)
+
+```bash
+chmod +x start.sh && ./start.sh
 ```
 
 ---
 
-## API Reference
+## 📡 API Reference
 
 ### `POST /validate`
+
+Kick off a validation job for a city.
+
 ```json
+// Request
 { "city": "Pune, India" }
-```
-Returns:
-```json
+
+// Response
 { "job_id": "a3f8bc12", "status": "queued", "city": "Pune, India" }
 ```
 
 ### `GET /jobs/{job_id}`
+
+Poll the status and retrieve the full report once complete.
+
 ```json
 {
   "job_id": "a3f8bc12",
   "status": "complete",
-  "current_step": "Done",
   "report": {
     "summary": {
       "overall_score": 74.2,
@@ -138,49 +225,95 @@ Returns:
       "roads_with_issues": 19,
       "pois_with_issues": 14
     },
-    "recommendations": [...],
+    "road_issue_breakdown": { "MISSING_NAME": 14, "DUPLICATE_NODE": 3, "ZERO_LENGTH_SEGMENT": 2 },
+    "poi_issue_breakdown": { "MISSING_REQUIRED_TAG": 9, "MISSING_NAME": 5 },
+    "recommendations": ["..."],
     "llm_analysis": "..."
   }
 }
 ```
 
-### `GET /stream/{job_id}` (SSE)
-Emits step-by-step events as the agent progresses.
+### `GET /stream/{job_id}` — SSE
+
+Real-time agent step updates as the pipeline runs. Each event is a JSON object:
+
+```
+data: {"step": "resolve_city", "message": "Resolved to Pune, Maharashtra, India"}
+data: {"step": "fetch_data", "message": "Fetched 87 roads and 63 POIs"}
+data: {"step": "validate_roads", "message": "23/87 roads have issues"}
+data: {"step": "final", "status": "complete", "report": {...}}
+```
 
 ---
 
-## Issue Types Detected
+## 🐛 Issue Types Detected
 
 ### Road Issues
+
 | Type | Severity | Description |
 |------|----------|-------------|
-| `MISSING_NAME` | Medium | Primary/secondary road without name tag |
-| `DUPLICATE_NODE` | High | Node ID appears multiple times in way |
-| `ZERO_LENGTH_SEGMENT` | High | Adjacent nodes at identical coordinates |
-| `MISSING_HIGHWAY_TAG` | High | Way without highway classification |
-| `SUSPICIOUSLY_LONG` | Low | Road > 50km (likely merged way) |
+| `MISSING_NAME` | Medium | Primary/secondary road without a `name` tag |
+| `DUPLICATE_NODE` | High | Same node ID appears multiple times in a way |
+| `ZERO_LENGTH_SEGMENT` | High | Two adjacent nodes at identical coordinates |
+| `MISSING_HIGHWAY_TAG` | High | Way element with no `highway` classification |
+| `SUSPICIOUSLY_LONG` | Low | Road exceeds 50 km — likely a merged/aggregated way |
 
 ### POI Issues
+
 | Type | Severity | Description |
 |------|----------|-------------|
-| `MISSING_NAME` | Medium | Named place type without name tag |
-| `MISSING_COORDINATES` | Critical | Node with no lat/lon |
-| `INVALID_COORDINATES` | Critical | lat > 90 or lon > 180 |
-| `NULL_ISLAND` | Critical | Coordinates at (0, 0) |
-| `MISSING_REQUIRED_TAG` | Medium | Hospital/restaurant/etc missing key tags |
+| `MISSING_NAME` | Medium | Named place type (bank, hospital, etc.) with no `name` tag |
+| `MISSING_COORDINATES` | Critical | Node with no `lat`/`lon` |
+| `INVALID_COORDINATES` | Critical | `lat > 90` or `lon > 180` |
+| `NULL_ISLAND` | Critical | Coordinates at exactly `(0, 0)` |
+| `MISSING_REQUIRED_TAG` | Medium | Restaurant/hospital/etc. missing type-specific required tags |
 
 ---
 
-## Why This Matters for HERE Technologies
+## 💡 Why This Matters for HERE Technologies
 
-HERE's core product is map data quality at scale. MapMind demonstrates:
+HERE's core product is map data quality at scale. MapMind directly demonstrates the skills listed in Job ID 2026-81360:
 
-1. **Agentic AI** — multi-step autonomous pipeline with self-correction
-2. **Tool calling** — each validation step is a discrete, testable tool
-3. **Map domain knowledge** — understanding of OSM schema, geometry validation, POI completeness
-4. **Production patterns** — async job queuing, SSE streaming, structured error handling
-5. **Test coverage** — 20 unit tests across all tool functions
+| JD Requirement | MapMind Implementation |
+|---|---|
+| *"Agentic AI concepts"* | LangGraph state machine with 6 tool nodes and conditional routing |
+| *"Intelligent agents that analyze map data"* | Autonomous OSM validation pipeline with no human intervention |
+| *"Tool calling and orchestration"* | Each validation step is a discrete, testable, independently callable tool |
+| *"Production-ready code"* | Async job queue, SSE streaming, structured error handling, test coverage |
+| *"LLM integration"* | LangChain + OpenAI/Groq for expert analysis with graceful fallback |
 
 ---
 
-*Built by Neeraj | B.Tech CSE (AI & DS) | MIT-WPU | Portfolio 2026*
+## 📁 Project Structure
+
+```
+MapMind/
+├── backend/
+│   ├── agents/
+│   │   └── validation_agent.py   # LangGraph state graph (6 nodes)
+│   ├── tools/
+│   │   └── osm_tools.py          # 5 standalone tool functions
+│   ├── api/
+│   │   └── main.py               # FastAPI + SSE endpoints
+│   ├── tests/
+│   │   └── test_osm_tools.py     # 20 pytest unit tests
+│   └── requirements.txt
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx               # Main React dashboard
+│   │   └── main.jsx
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+├── start.bat                     # Windows one-click launcher
+├── start.sh                      # Mac/Linux one-click launcher
+└── README.md
+```
+
+---
+
+<div align="center">
+
+*Built by Neeraj Gupta | B.Tech CSE (AI & DS) | MIT-WPU | Portfolio 2026*
+
+</div>
