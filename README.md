@@ -6,10 +6,10 @@
 
 ![PYTHON](https://img.shields.io/badge/PYTHON-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
 ![LANGGRAPH](https://img.shields.io/badge/LANGGRAPH-0.1.x-FF6B35?style=flat-square)
-![FASTAPI](https://img.shields.io/badge/FASTAPI-0.111-009688?style=flat-square&logo=fastapi&logoColor=white)
+![FASTAPI](https://img.shields.io/badge/FASTAPI-0.111-009688?style=flat-square)
 ![REACT](https://img.shields.io/badge/REACT-18-61DAFB?style=flat-square&logo=react&logoColor=black)
-![OSM](https://img.shields.io/badge/OpenStreetMap-Overpass_API-7EBC6F?style=flat-square&logo=openstreetmap&logoColor=white)
-![TESTS](https://img.shields.io/badge/TESTS-20_passing-22c55e?style=flat-square)
+![OSM](https://img.shields.io/badge/OpenStreetMap-Overpass_API-7EBC6F?style=flat-square)
+![TESTS](https://img.shields.io/badge/PYTEST-20_passing-22c55e?style=flat-square&logo=pytest&logoColor=white)
 ![STATUS](https://img.shields.io/badge/STATUS-COMPLETED-22c55e?style=flat-square)
 
 </div>
