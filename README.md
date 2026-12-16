@@ -1,18 +1,18 @@
-# 🗺️ MapMind: Autonomous Map Data Validation Agent
+<h1 align="center">🗺️ MapMind — Autonomous Map Data Validation Agent</h1>
+<p align="center"><em>A LangGraph-powered agent that fetches live OpenStreetMap data for any city, checks roads and points of interest, and returns an A–F quality grade with recommendations, no human in the loop.</em></p>
 
-<div align="center">
-
-### 🤖 LangGraph-Powered Agentic AI for Real-Time OpenStreetMap Quality Analysis
-
-![PYTHON](https://img.shields.io/badge/PYTHON-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
-![LANGGRAPH](https://img.shields.io/badge/LANGGRAPH-0.1.x-FF6B35?style=flat-square)
-![FASTAPI](https://img.shields.io/badge/FASTAPI-0.111-009688?style=flat-square)
-![REACT](https://img.shields.io/badge/REACT-18-61DAFB?style=flat-square&logo=react&logoColor=black)
-![OSM](https://img.shields.io/badge/OpenStreetMap-Overpass_API-7EBC6F?style=flat-square)
-![TESTS](https://img.shields.io/badge/PYTEST-20_passing-22c55e?style=flat-square&logo=pytest&logoColor=white)
-![STATUS](https://img.shields.io/badge/STATUS-COMPLETED-22c55e?style=flat-square)
-
-</div>
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" />
+  <img src="https://img.shields.io/badge/LangGraph-0.1.14-FF6B35?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/FastAPI-0.111-009688?style=for-the-badge&logo=fastapi&logoColor=white" />
+  <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black" />
+  <img src="https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite&logoColor=white" />
+  <img src="https://img.shields.io/badge/OpenStreetMap-Overpass%20API-7EBC6F?style=for-the-badge&logo=openstreetmap&logoColor=white" />
+  <img src="https://img.shields.io/badge/LLM-OpenAI%20%7C%20Groq-412991?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Streaming-SSE-0EA5E9?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Tests-20%20pytest-2ea44f?style=for-the-badge&logo=pytest&logoColor=white" />
+  <img src="https://img.shields.io/badge/STATUS-COMPLETE-2ea44f?style=for-the-badge" />
+</p>
 
 ---
 
@@ -80,7 +80,7 @@ User Query (city name)
 
 ---
 
-## 🤖 Agent Tool Nodes
+## ✅ What's built — agent tool nodes
 
 | Node | Tool Function | What It Does |
 |------|--------------|--------------|
@@ -93,7 +93,7 @@ User Query (city name)
 
 ---
 
-## 🔁 Self-Correction Loops
+## 🔁 Self-correction loops
 
 MapMind doesn't just fail silently — it reasons about failure and retries intelligently:
 
@@ -137,7 +137,7 @@ PASSED  TestHaversine::test_equator_degree
 
 ---
 
-## 🛠️ Stack
+## 🛠️ Tech stack
 
 | Layer | Technology |
 |-------|-----------|
@@ -153,7 +153,7 @@ PASSED  TestHaversine::test_equator_degree
 
 ---
 
-## ⚙️ Setup
+## 1. Quick start
 
 ### Backend
 
@@ -194,7 +194,7 @@ chmod +x start.sh && ./start.sh
 
 ---
 
-## 📡 API Reference
+## 2. API reference
 
 ### `POST /validate`
 
@@ -246,7 +246,7 @@ data: {"step": "final", "status": "complete", "report": {...}}
 
 ---
 
-## 🐛 Issue Types Detected
+## 🐛 Issue types detected
 
 ### Road Issues
 
@@ -270,7 +270,7 @@ data: {"step": "final", "status": "complete", "report": {...}}
 
 ---
 
-## 💡 Why This Matters for HERE Technologies
+## 💡 Why this matters for HERE Technologies
 
 HERE's core product is map data quality at scale. MapMind directly demonstrates the skills listed in Job ID 2026-81360:
 
@@ -284,7 +284,7 @@ HERE's core product is map data quality at scale. MapMind directly demonstrates 
 
 ---
 
-## 📁 Project Structure
+## 📁 Project structure
 
 ```
 MapMind/
@@ -312,8 +312,12 @@ MapMind/
 
 ---
 
-<div align="center">
+## 📍 Project status
 
-*Built by Neeraj Gupta | B.Tech CSE (AI & DS) | MIT-WPU | Portfolio 2026*
+- ✅ Six-node LangGraph agent with self-correction loops and LLM fallback
+- ✅ FastAPI job queue with SSE streaming and React dashboard
+- ✅ 20 pytest unit tests across the tool functions
 
-</div>
+---
+
+<p align="center">Built with ☕ and 🧠 by <a href="https://github.com/NeerajGupta18">Neeraj Sudesh Gupta</a> · B.Tech CSE (AI & DS), MIT-WPU</p>
