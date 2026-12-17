@@ -2,9 +2,22 @@ import { ArrowRight, Code2, Hand, Layers, Play, Search, ShieldCheck, Sparkles, W
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { AgentRun, NODES } from "./components/AgentRun";
 import { ReportView } from "./components/ReportView";
+import { SafeBoundary, webglAvailable } from "./components/SafeBoundary";
 import { getJSON, gradeColor, startCheck, type City, type FinalEvent, type Report, type StepEvent } from "./lib/api";
 
 const Globe = lazy(() => import("./scene/Globe"));
+const has3d = webglAvailable();
+
+/** Shown where 3D isn't available: a simple glowing globe outline. */
+const FlatGlobe = () => (
+  <div className="grid size-full place-items-center">
+    <div className="relative size-64 rounded-full border border-emerald-400/30 bg-[radial-gradient(circle_at_35%_30%,rgba(52,211,153,0.25),transparent_60%)] shadow-[0_0_80px_rgba(16,185,129,0.15)]">
+      <div className="absolute inset-x-0 top-1/2 h-px bg-emerald-400/20" />
+      <div className="absolute inset-y-0 left-1/2 w-px bg-emerald-400/20" />
+      <div className="absolute inset-[18%] rounded-full border border-emerald-400/15" />
+    </div>
+  </div>
+);
 
 type Run = { city: string; events: StepEvent[]; status: "running" | "complete" | "error"; report?: Report; error?: string; cached: boolean; started: number; ended?: number };
 
@@ -107,11 +120,15 @@ export default function App() {
             )}
           </div>
           <div className="relative h-[360px] sm:h-[480px]" aria-label="3D globe. Select a city to check its map.">
-            <Suspense fallback={<div className="grid size-full place-items-center"><div className="size-56 animate-pulse rounded-full bg-emerald-400/10" /></div>}>
-              <Globe cities={cities} active={run?.city ?? null} busy={!!busy} onPick={(c) => check(c.name)} />
-            </Suspense>
+            {has3d ? (
+              <SafeBoundary fallback={<FlatGlobe />}>
+                <Suspense fallback={<div className="grid size-full place-items-center"><div className="size-56 animate-pulse rounded-full bg-emerald-400/10" /></div>}>
+                  <Globe cities={cities} active={run?.city ?? null} busy={!!busy} onPick={(c) => check(c.name)} />
+                </Suspense>
+              </SafeBoundary>
+            ) : <FlatGlobe />}
             <p className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs text-slate-300 backdrop-blur">
-              <Hand size={13} /> <span className="pointer-coarse:hidden">Drag to spin · </span>tap a city to check it
+              <Hand size={13} /> {has3d ? <><span className="pointer-coarse:hidden">Drag to spin · </span>tap a city to check it</> : "Type a city to check it"}
             </p>
           </div>
         </div>
