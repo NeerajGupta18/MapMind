@@ -1,75 +1,81 @@
+<p align="center"><img src="frontend/public/favicon.svg" width="96" alt="MapMind logo" /></p>
+
 <h1 align="center">🗺️ MapMind — Autonomous Map Data Validation Agent</h1>
-<p align="center"><em>A LangGraph-powered agent that fetches live OpenStreetMap data for any city, checks roads and points of interest, and returns an A–F quality grade with recommendations, no human in the loop.</em></p>
+
+<p align="center"><em>Tap a city on the globe and watch an AI agent grade its OpenStreetMap data, live.</em></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/LangGraph-0.1.14-FF6B35?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/FastAPI-0.111-009688?style=for-the-badge&logo=fastapi&logoColor=white" />
-  <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black" />
-  <img src="https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite&logoColor=white" />
-  <img src="https://img.shields.io/badge/OpenStreetMap-Overpass%20API-7EBC6F?style=for-the-badge&logo=openstreetmap&logoColor=white" />
-  <img src="https://img.shields.io/badge/LLM-OpenAI%20%7C%20Groq-412991?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Streaming-SSE-0EA5E9?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Tests-20%20pytest-2ea44f?style=for-the-badge&logo=pytest&logoColor=white" />
-  <img src="https://img.shields.io/badge/STATUS-COMPLETE-2ea44f?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.12" />
+  <img src="https://img.shields.io/badge/LangGraph-1.x-FF6B35?style=for-the-badge" alt="LangGraph 1.x" />
+  <img src="https://img.shields.io/badge/FastAPI-SSE-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI + SSE" />
+  <img src="https://img.shields.io/badge/React_18-TypeScript-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 18 + TypeScript" />
+  <img src="https://img.shields.io/badge/Three.js-R3F-000000?style=for-the-badge&logo=threedotjs&logoColor=white" alt="Three.js + React Three Fiber" />
+  <img src="https://img.shields.io/badge/OpenStreetMap-Overpass-7EBC6F?style=for-the-badge&logo=openstreetmap&logoColor=white" alt="OpenStreetMap Overpass" />
+</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/AI-Groq_gpt--oss--120b-F55036?style=for-the-badge" alt="AI: Groq gpt-oss-120b" />
+  <img src="https://img.shields.io/badge/Tests-26_pytest_+_browser-2EA44F?style=for-the-badge&logo=pytest&logoColor=white" alt="26 pytest cases + browser walk-through" />
+  <img src="https://img.shields.io/badge/Deploy-Render_+_Docker-46E3B7?style=for-the-badge&logo=render&logoColor=black" alt="Deploy: Render + Docker" />
+  <img src="https://img.shields.io/badge/STATUS-LIVE-brightgreen?style=for-the-badge" alt="Status: live" />
 </p>
 
----
-
-## 🚀 Live version (v2)
-
-![MapMind landing page with 3D globe](docs/hero.png)
-
-- **Real LangGraph streaming:** the API runs the compiled graph with `graph.stream(...)` and pushes every node update to the browser over Server-Sent Events.
-- **New web app:** React + TypeScript + Tailwind, an interactive **3D globe** (Three.js / React Three Fiber, continents from Natural Earth) where you tap a city to check it, a live agent view, and a report with an A–F grade, a Leaflet map of flagged roads and places, issue breakdowns, AI analysis and OSM links.
-- **Fair use of OpenStreetMap:** results are cached for 6 hours, each visitor can start 6 checks per 15 minutes, at most 2 checks run at once, requests carry an identifying User-Agent, and a mirror Overpass server is used when the main one is busy.
-- **One Docker container:** the Dockerfile builds the React app and serves it from FastAPI. `render.yaml` deploys it on Render's free plan.
-
-![Report view](docs/report.png)
-
-**Run locally**
-
-    cd backend && pip install -r requirements.txt
-    cd ../frontend && npm install && npm run build
-    cd ../backend && GROQ_API_KEY=... uvicorn api.main:app --reload    # open http://localhost:8000
-
-Or with Docker: `docker build -t mapmind . && docker run -p 10000:10000 -e GROQ_API_KEY=... mapmind`
-
-**Tests:** `cd backend && pytest` (20 tool tests + 5 API tests with OpenStreetMap faked) and `e2e/test_browser.py` (browser walk-through).
+<p align="center">
+  🌐 <a href="https://mapmind-mrin.onrender.com">mapmind-mrin.onrender.com</a>
+</p>
 
 ---
 
 ## 📌 Overview
 
-**MapMind** is a fully autonomous agentic AI system that validates OpenStreetMap data quality for any city in the world — no human in the loop.
+**MapMind** is an autonomous agent that checks the quality of OpenStreetMap data for any city in the world, with no human in the loop.
 
-Most map validation tools are static scripts that run one check at a time. MapMind takes a completely different approach: it deploys a **LangGraph state machine** that autonomously fetches live OSM data, runs multi-layer geometric and completeness validation across roads and POIs, self-corrects when queries fail, generates a structured quality report, and produces an LLM-powered expert analysis — all in one pipeline triggered by a single city name.
+Most map validation tools are static scripts that run one check at a time. MapMind runs a **LangGraph state machine** that finds the city, fetches live road and place data, checks geometry and completeness, corrects itself when a query fails, and writes an expert analysis with an LLM. You give it a city name; it gives back an **A–F quality grade**, a breakdown of every issue, a map of what it flagged and recommendations.
 
-The output is an **A–F quality grade**, a breakdown of every issue type detected, flagged POI coordinates mapped to a bounding-box preview, and actionable recommendations for map data improvement — all served through a React dashboard backed by a FastAPI + SSE streaming backend.
+The live app shows the whole run as it happens: every LangGraph node streams to the browser over Server-Sent Events.
 
-It combines:
+<p align="center"><img src="docs/hero.png" width="800" alt="MapMind landing page with the 3D globe" /></p>
 
-- 🧠 **Agentic reasoning** — LangGraph orchestrates 6 sequential tool nodes with conditional routing and self-correction loops
-- 🗺️ **Live map data** — Overpass API queries fetch real road and POI data for any city in real time
-- ⚡ **Async streaming** — Server-Sent Events push step-by-step agent progress to the frontend as it happens
-- 🧪 **Full test coverage** — 20 pytest unit tests across all tool functions, all passing
+> The live site runs on Render's free plan, so the first visit after a quiet spell can take a minute to wake up.
+
+---
+
+## ✅ What's built
+
+| # | Module | What it does | Code |
+|---|---|---|---|
+| 1 | 🧠 **LangGraph agent** | Six tool nodes with conditional routing and self-correction: resolve city → fetch data → validate roads → validate places → report → AI summary | `backend/agents/validation_agent.py` |
+| 2 | 🗺️ **OSM tools** | Nominatim geocoding, Overpass fetch (roads and places fetched separately), road geometry and place completeness checks, A–F grading | `backend/tools/osm_tools.py` |
+| 3 | ⚡ **Streaming API** | FastAPI runs the compiled graph with `graph.stream(...)` and pushes each node update over SSE, with a job store and a results cache | `backend/api/main.py` |
+| 4 | 🌍 **3D globe** | Three.js / React Three Fiber globe drawn from Natural Earth land data. Tap one of 15 demo cities or type any city | `frontend/src/scene/Globe.tsx` |
+| 5 | 📊 **Live run + report** | Step-by-step agent view (failed steps in red), then a report with the grade, a Leaflet map of flagged roads and places, issue breakdowns, AI analysis and OSM links | `frontend/src/components/` |
+| 6 | 🛡️ **Fair use of OpenStreetMap** | 6-hour cache, 6 checks per visitor per 15 minutes, at most 2 checks at once, an identifying User-Agent, and four Overpass servers tried in turn | `backend/api/main.py` · `backend/tools/osm_tools.py` |
+| 7 | 🧩 **Works without WebGL** | An error boundary swaps in a flat globe if 3D can't run on the device | `frontend/src/components/SafeBoundary.tsx` |
+| 8 | 🐳 **One-container deploy** | The Dockerfile builds the React app and serves it from FastAPI; `render.yaml` deploys it on Render's free plan | `Dockerfile` · `render.yaml` |
+
+---
+
+## 📸 Screens
+
+<p align="center">
+  <img src="docs/report.png" width="720" alt="A city report with the grade, map and issue breakdown" />
+</p>
 
 ---
 
 ## 🏗️ Architecture
 
 ```
-User Query (city name)
+City name (typed, or tapped on the globe)
         │
         ▼
 ┌──────────────────────────────────────────────────────────────┐
 │         LangGraph Validation Agent                           │
 │                                                              │
-│  [resolve_city] ──► [fetch_data] ──► [validate_roads]       │
+│  [resolve_city] ──► [fetch_data] ──► [validate_roads]        │
 │       │                 │                    │               │
 │  Nominatim          Overpass API       Geometry checks       │
 │  geocoding          roads + POIs       missing names,        │
-│  + retry logic      + bbox clamp       dup nodes, zero-len   │
+│  + retry logic      4 servers, retry   dup nodes, zero-len   │
 │                                              │               │
 │                                       [validate_pois]        │
 │                                       Required tags,         │
@@ -83,195 +89,122 @@ User Query (city name)
 │                                              │               │
 │                                       [llm_summary]          │
 │                                       Expert analysis        │
-│                                       via LangChain          │
+│                                       via Groq               │
 └──────────────────────────────────────────────────────────────┘
+        │  graph.stream(...) — one event per node
+        ▼
+ FastAPI (backend/api/main.py)
+  POST /api/validate              →  start a check (or return a cached one)
+  GET  /api/jobs/{id}             →  job status, events and report
+  GET  /api/jobs/{id}/stream      →  SSE: every node update, then the report
         │
         ▼
- FastAPI Backend (api/main.py)
-  POST /validate     →  kick off async validation job
-  GET  /jobs/{id}    →  poll job status + report
-  GET  /stream/{id}  →  SSE real-time step updates
-        │
-        ▼
- React Frontend (frontend/src/App.jsx)
-  ├── Live agent step feed (SSE-powered)
-  ├── Animated grade ring  (A–F with score)
-  ├── Road + POI issue breakdown bars
-  ├── SVG bounding-box map of flagged POIs
-  └── LLM expert analysis tab
+ React + TypeScript app (frontend/src/)
+  ├── 3D globe city picker (flat fallback without WebGL)
+  ├── Live agent run, step by step
+  └── Report: grade, Leaflet issue map, breakdowns, AI analysis
 ```
 
 ---
 
-## ✅ What's built — agent tool nodes
+## 🧰 Agent tool nodes
 
-| Node | Tool Function | What It Does |
+| Node | Tool function | What it does |
 |------|--------------|--------------|
-| `resolve_city` | `get_city_bbox()` | Nominatim geocoding → lat/lon bounding box. Retries with simplified name on failure. |
-| `fetch_data` | `fetch_osm_data()` | Overpass API query for roads + POIs. Clamps bbox to ~5km², retries wider on timeout. |
+| `resolve_city` | `get_city_bbox()` | Nominatim geocoding → lat/lon bounding box. Retries with a simplified name on failure. |
+| `fetch_data` | `fetch_osm_data()` | Overpass query for roads and POIs, output separately so roads aren't crowded out. Tries four servers, twice, and skips HTML or error answers. |
 | `validate_roads` | `validate_road_geometry()` | Checks for missing names, duplicate nodes, zero-length segments, missing highway tags. |
 | `validate_pois` | `check_poi_completeness()` | Checks required tags per amenity type, Null Island coords, invalid lat/lon ranges. |
-| `generate_report` | `generate_report()` | Aggregates findings into A–F grade, issue breakdown, flagged POI list, recommendations. |
-| `llm_summary` | LangChain + OpenAI/Groq | Generates a 3-paragraph expert analysis of findings in context of map data quality. |
+| `generate_report` | `generate_report()` | Aggregates findings into an A–F grade, issue breakdown, flagged POI list and recommendations. |
+| `llm_summary` | Groq (OpenAI-compatible API over HTTP) | Writes a 3-paragraph expert analysis of the findings. |
 
 ---
 
 ## 🔁 Self-correction loops
 
-MapMind doesn't just fail silently — it reasons about failure and retries intelligently:
+MapMind reasons about failure and retries instead of failing silently:
 
-- **City resolution**: If Nominatim can't find `"Pune, India"`, retries with `"Pune"` (strips country suffix)
-- **Data fetch**: If Overpass API times out on a tight bbox, retries with a slightly wider bounding box
-- **LLM fallback**: If no API key is configured, falls back to a structured template analysis so the pipeline never breaks
-
----
-
-## 🧪 Tests
-
-```bash
-cd backend
-python -m pytest tests/ -v
-```
-
-```
-PASSED  TestValidateRoadGeometry::test_clean_named_road
-PASSED  TestValidateRoadGeometry::test_missing_name_on_primary
-PASSED  TestValidateRoadGeometry::test_footway_no_name_is_valid
-PASSED  TestValidateRoadGeometry::test_duplicate_nodes
-PASSED  TestValidateRoadGeometry::test_zero_length_segment
-PASSED  TestValidateRoadGeometry::test_missing_highway_tag
-PASSED  TestCheckPoiCompleteness::test_complete_restaurant
-PASSED  TestCheckPoiCompleteness::test_restaurant_missing_cuisine
-PASSED  TestCheckPoiCompleteness::test_poi_missing_name
-PASSED  TestCheckPoiCompleteness::test_poi_null_island
-PASSED  TestCheckPoiCompleteness::test_parking_no_name_is_ok
-PASSED  TestCheckPoiCompleteness::test_invalid_coordinates
-PASSED  TestGenerateReport::test_perfect_data
-PASSED  TestGenerateReport::test_all_bad_data
-PASSED  TestGenerateReport::test_mixed_data_grade
-PASSED  TestGenerateReport::test_report_has_recommendations
-PASSED  TestGenerateReport::test_empty_data
-PASSED  TestHaversine::test_same_point
-PASSED  TestHaversine::test_known_distance
-PASSED  TestHaversine::test_equator_degree
-
-20 passed in 0.14s
-```
+- **City resolution:** if Nominatim can't find `"Pune, India"`, it retries with `"Pune"`
+- **Data fetch:** if Overpass fails, it tries the next of four servers, twice round, then retries the agent step with a slightly wider bounding box
+- **LLM fallback:** if no API key is set or the call fails, the report still comes back with a short automatic summary
 
 ---
-
-## 🛠️ Tech stack
-
-| Layer | Technology |
-|-------|-----------|
-| Agent orchestration | LangGraph 0.1.x |
-| LLM integration | LangChain + OpenAI / Groq (llama3-8b) |
-| Map data | OpenStreetMap via Overpass API |
-| Geocoding | Nominatim |
-| Backend API | FastAPI 0.111 + uvicorn |
-| Async streaming | Server-Sent Events (SSE) |
-| Testing | pytest — 20 tests, 100% pass |
-| Frontend | React 18 + Vite |
-| Geometry math | Haversine formula (pure Python) |
-
----
-
 ## 1. Quick start
 
-### Backend
+### Run locally
 
 ```bash
-cd backend
-pip install -r requirements.txt
-
-# Optional: add LLM API key for AI expert analysis
-export OPENAI_API_KEY=sk-...
-# or (free tier)
-export GROQ_API_KEY=gsk_...
-
-# Start the API server
-python api/main.py
-# → http://localhost:8000
+cd backend && pip install -r requirements.txt
+cd ../frontend && npm install && npm run build
+cd ../backend && GROQ_API_KEY=... uvicorn api.main:app --reload
+# open http://localhost:8000
 ```
 
-### Frontend
+For frontend work, also run `npm run dev` in `frontend/`; it forwards `/api` to port 8000.
+
+### Docker
 
 ```bash
-cd frontend
-npm install
-npm run dev
-# → http://localhost:5173
+docker build -t mapmind .
+docker run -p 10000:10000 -e GROQ_API_KEY=... mapmind
+# open http://localhost:10000
 ```
 
-### One-click start (Windows)
+### Deploy on Render
 
-```bash
-start.bat
+Create a Blueprint from this repository. `render.yaml` sets up one free Docker web service with a health check on `/api/health`. Add `GROQ_API_KEY` when Render asks for it.
+
+---
+
+## 2. Environment variables
+
+| Variable | What it is |
+|---|---|
+| `GROQ_API_KEY` | Groq API key for the AI analysis. Without it, checks still run with a short automatic summary |
+| `LLM_MODEL` | `openai/gpt-oss-120b` (default) |
+| `RUNS_PER_VISITOR` | Checks each visitor can start per 15 minutes (default `6`) |
+| `OVERPASS_URLS` | Overrides the list of Overpass servers |
+
+---
+
+## 3. API reference
+
+| Endpoint | Method | What it does |
+|---|---|---|
+| `/api/health` | GET | Health check, whether AI is configured, checks running |
+| `/api/cities` | GET | The demo cities shown on the globe |
+| `/api/recent` | GET | The last 8 cached results with their grades |
+| `/api/validate` | POST | Start a check: `{ "city": "Pune, India" }` → `{ "job_id": "…", "cached": false }` |
+| `/api/jobs/{job_id}` | GET | Status, step events and the report once complete |
+| `/api/jobs/{job_id}/stream` | GET | SSE stream of step events, then a final event with the report |
+
+Each streamed step looks like this:
+
 ```
-
-### One-click start (Mac/Linux)
-
-```bash
-chmod +x start.sh && ./start.sh
+data: {"type": "step", "node": "fetch_data", "label": "…", "message": "…", "failed": false, "at": 1765980000.0}
+data: {"type": "final", "status": "complete", "report": {...}, "error": null, "cached": false}
 ```
 
 ---
 
-## 2. API reference
+## 4. Tests
 
-### `POST /validate`
-
-Kick off a validation job for a city.
-
-```json
-// Request
-{ "city": "Pune, India" }
-
-// Response
-{ "job_id": "a3f8bc12", "status": "queued", "city": "Pune, India" }
+```bash
+cd backend
+pytest
 ```
 
-### `GET /jobs/{job_id}`
+- **20 tool tests** (`tests/test_osm_tools.py`): road geometry, POI completeness, report grading, haversine distance
+- **6 API tests** (`tests/test_api.py`), with OpenStreetMap faked: every LangGraph node streams before the report, the cache, unknown cities, the per-visitor limit, bad input, and falling through to the next Overpass server
+- **Browser walk-through:** `e2e/test_browser.py` against `e2e/fake_world_server.py`
 
-Poll the status and retrieve the full report once complete.
-
-```json
-{
-  "job_id": "a3f8bc12",
-  "status": "complete",
-  "report": {
-    "summary": {
-      "overall_score": 74.2,
-      "grade": "C",
-      "road_health_score": 76.5,
-      "poi_health_score": 71.9,
-      "roads_with_issues": 19,
-      "pois_with_issues": 14
-    },
-    "road_issue_breakdown": { "MISSING_NAME": 14, "DUPLICATE_NODE": 3, "ZERO_LENGTH_SEGMENT": 2 },
-    "poi_issue_breakdown": { "MISSING_REQUIRED_TAG": 9, "MISSING_NAME": 5 },
-    "recommendations": ["..."],
-    "llm_analysis": "..."
-  }
-}
-```
-
-### `GET /stream/{job_id}` — SSE
-
-Real-time agent step updates as the pipeline runs. Each event is a JSON object:
-
-```
-data: {"step": "resolve_city", "message": "Resolved to Pune, Maharashtra, India"}
-data: {"step": "fetch_data", "message": "Fetched 87 roads and 63 POIs"}
-data: {"step": "validate_roads", "message": "23/87 roads have issues"}
-data: {"step": "final", "status": "complete", "report": {...}}
-```
+The **CI** workflow runs the tests and the frontend build on every push and pull request, then builds the Docker image and checks that the container starts and answers.
 
 ---
 
 ## 🐛 Issue types detected
 
-### Road Issues
+### Road issues
 
 | Type | Severity | Description |
 |------|----------|-------------|
@@ -281,7 +214,7 @@ data: {"step": "final", "status": "complete", "report": {...}}
 | `MISSING_HIGHWAY_TAG` | High | Way element with no `highway` classification |
 | `SUSPICIOUSLY_LONG` | Low | Road exceeds 50 km — likely a merged/aggregated way |
 
-### POI Issues
+### POI issues
 
 | Type | Severity | Description |
 |------|----------|-------------|
@@ -302,8 +235,25 @@ HERE's core product is map data quality at scale. MapMind directly demonstrates 
 | *"Agentic AI concepts"* | LangGraph state machine with 6 tool nodes and conditional routing |
 | *"Intelligent agents that analyze map data"* | Autonomous OSM validation pipeline with no human intervention |
 | *"Tool calling and orchestration"* | Each validation step is a discrete, testable, independently callable tool |
-| *"Production-ready code"* | Async job queue, SSE streaming, structured error handling, test coverage |
-| *"LLM integration"* | LangChain + OpenAI/Groq for expert analysis with graceful fallback |
+| *"Production-ready code"* | Live deployment, SSE streaming, caching, rate limits, server fallback, CI with a Docker check |
+| *"LLM integration"* | Groq-hosted LLM for expert analysis with graceful fallback |
+
+---
+
+## 🛠️ Tech stack
+
+| Layer | Technology |
+|-------|-----------|
+| Agent orchestration | LangGraph 1.x (+ langchain-core messages) |
+| LLM | Groq, OpenAI-compatible API over httpx (default `openai/gpt-oss-120b`) |
+| Map data | OpenStreetMap via Overpass API (four servers) |
+| Geocoding | Nominatim |
+| Backend | FastAPI + Uvicorn, Server-Sent Events |
+| Frontend | React 18 + TypeScript + Vite + Tailwind 4 |
+| 3D and maps | Three.js / React Three Fiber, Natural Earth (world-atlas), Leaflet |
+| Geometry math | Haversine formula (pure Python) |
+| Tests | pytest · browser walk-through · GitHub Actions |
+| Hosting | Docker on Render (free plan) |
 
 ---
 
@@ -313,33 +263,42 @@ HERE's core product is map data quality at scale. MapMind directly demonstrates 
 MapMind/
 ├── backend/
 │   ├── agents/
-│   │   └── validation_agent.py   # LangGraph state graph (6 nodes)
+│   │   └── validation_agent.py   # LangGraph state graph (6 nodes) + Groq call
 │   ├── tools/
-│   │   └── osm_tools.py          # 5 standalone tool functions
+│   │   └── osm_tools.py          # geocoding, Overpass fetch, checks, grading
 │   ├── api/
-│   │   └── main.py               # FastAPI + SSE endpoints
+│   │   └── main.py               # FastAPI: /api routes, SSE, cache, limits; serves the built app
 │   ├── tests/
-│   │   └── test_osm_tools.py     # 20 pytest unit tests
+│   │   ├── test_osm_tools.py     # 20 tool tests
+│   │   └── test_api.py           # 6 API tests
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/
-│   │   ├── App.jsx               # Main React dashboard
-│   │   └── main.jsx
-│   ├── index.html
+│   │   ├── App.tsx               # main screen
+│   │   ├── scene/Globe.tsx       # 3D globe
+│   │   ├── components/           # AgentRun · ReportView · IssueMap · SafeBoundary
+│   │   └── lib/api.ts
 │   ├── package.json
-│   └── vite.config.js
-├── start.bat                     # Windows one-click launcher
-├── start.sh                      # Mac/Linux one-click launcher
+│   └── vite.config.ts
+├── e2e/                          # browser walk-through + fake world server
+├── docs/                         # screenshots
+├── Dockerfile                    # builds the app, serves it from FastAPI
+├── render.yaml                   # Render Blueprint
+├── start.sh · start.bat          # v1 launchers; use the quick start instead
 └── README.md
 ```
 
 ---
 
-## 📍 Project status
+## 🚦 Project status
+
+**Live (v2.0.0)** at [mapmind-mrin.onrender.com](https://mapmind-mrin.onrender.com).
 
 - ✅ Six-node LangGraph agent with self-correction loops and LLM fallback
-- ✅ FastAPI job queue with SSE streaming and React dashboard
-- ✅ 20 pytest unit tests across the tool functions
+- ✅ Real LangGraph streaming over SSE, with caching and fair-use limits
+- ✅ React + TypeScript app with a 3D globe, live agent view and map report
+- ✅ Docker image deployed on Render, CI with a container check
+- ✅ 26 pytest cases and a browser walk-through
 
 ---
 
