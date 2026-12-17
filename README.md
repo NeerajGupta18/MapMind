@@ -16,6 +16,29 @@
 
 ---
 
+## 🚀 Live version (v2)
+
+![MapMind landing page with 3D globe](docs/hero.png)
+
+- **Real LangGraph streaming:** the API runs the compiled graph with `graph.stream(...)` and pushes every node update to the browser over Server-Sent Events.
+- **New web app:** React + TypeScript + Tailwind, an interactive **3D globe** (Three.js / React Three Fiber, continents from Natural Earth) where you tap a city to check it, a live agent view, and a report with an A–F grade, a Leaflet map of flagged roads and places, issue breakdowns, AI analysis and OSM links.
+- **Fair use of OpenStreetMap:** results are cached for 6 hours, each visitor can start 6 checks per 15 minutes, at most 2 checks run at once, requests carry an identifying User-Agent, and a mirror Overpass server is used when the main one is busy.
+- **One Docker container:** the Dockerfile builds the React app and serves it from FastAPI. `render.yaml` deploys it on Render's free plan.
+
+![Report view](docs/report.png)
+
+**Run locally**
+
+    cd backend && pip install -r requirements.txt
+    cd ../frontend && npm install && npm run build
+    cd ../backend && GROQ_API_KEY=... uvicorn api.main:app --reload    # open http://localhost:8000
+
+Or with Docker: `docker build -t mapmind . && docker run -p 10000:10000 -e GROQ_API_KEY=... mapmind`
+
+**Tests:** `cd backend && pytest` (20 tool tests + 5 API tests with OpenStreetMap faked) and `e2e/test_browser.py` (browser walk-through).
+
+---
+
 ## 📌 Overview
 
 **MapMind** is a fully autonomous agentic AI system that validates OpenStreetMap data quality for any city in the world — no human in the loop.

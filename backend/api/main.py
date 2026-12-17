@@ -69,8 +69,9 @@ def _key(city: str) -> str:
 
 
 def _visitor(request: Request) -> str:
+    # The last address is the one added by the hosting proxy; earlier ones can be set by the visitor.
     fwd = request.headers.get("x-forwarded-for")
-    return (fwd.split(",")[0] if fwd else (request.client.host if request.client else "?")).strip()
+    return (fwd.split(",")[-1] if fwd else (request.client.host if request.client else "?")).strip()
 
 
 def _cleanup(now: float) -> None:
