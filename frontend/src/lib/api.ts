@@ -9,7 +9,7 @@ export type Report = {
   top_road_issues: { road_id: number; road_name: string | null; highway_type: string | null; issues: Issue[]; lat?: number; lon?: number }[];
   recommendations: string[]; llm_analysis?: string;
 };
-export type StepEvent = { type: "step"; node: string; label: string; message: string; at: number };
+export type StepEvent = { type: "step"; node: string; label: string; message: string; failed?: boolean; at: number };
 export type FinalEvent = { type: "final"; status: "complete" | "error"; report: Report | null; error: string | null; cached: boolean };
 
 async function detail(res: Response) {

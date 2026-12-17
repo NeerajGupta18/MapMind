@@ -1,4 +1,4 @@
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, X } from "lucide-react";
 import type { StepEvent } from "../lib/api";
 
 export const NODES = [
@@ -23,12 +23,12 @@ export function AgentRun({ events, running, failed, elapsed }: { events: StepEve
       <ol className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {NODES.map(([id, label, hint], i) => {
           const ev = events.find((e) => e.node === id);
-          const state = ev ? "done" : running && i === current ? "active" : failed && i === current ? "failed" : "waiting";
+          const state = ev?.failed ? "failed" : ev ? "done" : running && i === current ? "active" : "waiting";
           return (
             <li key={id} className={`relative rounded-xl border p-3 transition ${state === "done" ? "border-emerald-400/40 bg-emerald-400/10" : state === "active" ? "border-sky-400/60 bg-sky-400/10" : state === "failed" ? "border-red-400/50 bg-red-500/10" : "border-white/10"}`}>
               <div className="flex items-center gap-2">
-                <span className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${state === "done" ? "bg-emerald-400 text-night" : state === "active" ? "bg-sky-400 text-night" : "bg-white/10 text-slate-400"}`}>
-                  {state === "done" ? <Check size={14} /> : state === "active" ? <Loader2 size={14} className="animate-spin" /> : i + 1}
+                <span className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${state === "done" ? "bg-emerald-400 text-night" : state === "failed" ? "bg-red-400 text-night" : state === "active" ? "bg-sky-400 text-night" : "bg-white/10 text-slate-400"}`}>
+                  {state === "failed" ? <X size={14} /> : state === "done" ? <Check size={14} /> : state === "active" ? <Loader2 size={14} className="animate-spin" /> : i + 1}
                 </span>
                 <span className="text-sm font-medium">{label}</span>
               </div>

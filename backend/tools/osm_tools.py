@@ -15,7 +15,12 @@ import os
 # The public Overpass servers are shared and sometimes busy, so a mirror is tried next.
 OVERPASS_URLS = os.environ.get(
     "OVERPASS_URLS",
-    "https://overpass-api.de/api/interpreter,https://overpass.private.coffee/api/interpreter",
+    ",".join([
+        "https://overpass-api.de/api/interpreter",
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
+    ]),
 ).split(",")
 OVERPASS_URL = OVERPASS_URLS[0]
 # Nominatim's usage policy asks for an identifying User-Agent.
@@ -106,9 +111,16 @@ def fetch_osm_data(bbox: dict[str, float], sample_size: int = 200) -> dict[str, 
         data, last_error = None, None
         for url in OVERPASS_URLS:
             try:
-                resp = requests.post(url, data={"data": query}, timeout=35, headers={"User-Agent": USER_AGENT})
+                resp = requests.post(url, data={"data": query}, timeout=(8, 40), headers={"User-Agent": USER_AGENT})
                 resp.raise_for_status()
-                data = resp.json()
+                if "json" not in resp.headers.get("content-type", ""):
+                    # Overloaded or broken servers answer with an HTML error page
+                    raise ValueError(f"{url} returned {resp.headers.get('content-type', 'no content type')}, not JSON")
+                body = resp.json()
+                remark = str(body.get("remark", ""))
+                if "error" in remark.lower() and not body.get("elements"):
+                    raise ValueError(f"{url}: {remark[:120]}")
+                data = body
                 break
             except Exception as e:  # try the next server
                 last_error = e

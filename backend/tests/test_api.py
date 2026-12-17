@@ -97,3 +97,24 @@ def test_rejects_bad_input_and_unknown_jobs():
     assert run(c, "x").status_code == 422
     assert c.get("/api/jobs/nope").status_code == 404
     assert len(c.get("/api/cities").json()) >= 10
+
+
+def test_html_error_page_falls_through_to_next_server(monkeypatch):
+    from tools import osm_tools
+
+    class Resp:
+        def __init__(self, ctype, body):
+            self.headers, self._body = {"content-type": ctype}, body
+        def raise_for_status(self):
+            pass
+        def json(self):
+            if self._body is None:
+                raise ValueError("Expecting value")
+            return self._body
+
+    answers = iter([Resp("text/html", None), Resp("application/json", {"remark": "runtime error: open64", "elements": []}),
+                    Resp("application/json", {"elements": [{"type": "node", "id": 1, "lat": 18.5, "lon": 73.8, "tags": {"amenity": "cafe"}}]})])
+    used = []
+    monkeypatch.setattr(osm_tools.requests, "post", lambda url, **kw: (used.append(url), next(answers))[1])
+    out = osm_tools.fetch_osm_data(BBOX)
+    assert out["total_pois"] == 1 and len(used) == 3

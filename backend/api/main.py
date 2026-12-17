@@ -116,7 +116,8 @@ def _run(job_id: str, city: str) -> None:
                     display = text.rsplit("(", 1)[-1].rstrip(").")
                 if node == "llm_summary":
                     text = "AI analysis written" if "unavailable" not in text else "AI analysis skipped (no AI key configured)"
-                job["events"].append({"type": "step", "node": node, "label": NODE_LABELS.get(node, node), "message": text, "at": time.time()})
+                failed = delta.get("status") == "error" or text.lower().startswith(("osm fetch failed", "could not", "failed"))
+                job["events"].append({"type": "step", "node": node, "label": NODE_LABELS.get(node, node), "message": text, "failed": failed, "at": time.time()})
                 state = {**state, **{k: v for k, v in delta.items() if k != "messages"}}
             if state.get("status") == "error" or not state.get("report"):
                 raise RuntimeError(state.get("error") or "The agent stopped early")
