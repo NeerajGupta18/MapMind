@@ -10,7 +10,16 @@ from typing import Any
 
 import requests
 
-OVERPASS_URL = "https://overpass-api.de/api/interpreter"
+import os
+
+# The public Overpass servers are shared and sometimes busy, so a mirror is tried next.
+OVERPASS_URLS = os.environ.get(
+    "OVERPASS_URLS",
+    "https://overpass-api.de/api/interpreter,https://overpass.private.coffee/api/interpreter",
+).split(",")
+OVERPASS_URL = OVERPASS_URLS[0]
+# Nominatim's usage policy asks for an identifying User-Agent.
+USER_AGENT = "MapMind/2.0 (+https://github.com/NeerajGupta18/MapMind)"
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 
 
@@ -30,7 +39,7 @@ def get_city_bbox(city_name: str) -> dict[str, Any]:
             "limit": 1,
             "addressdetails": 1,
         }
-        headers = {"User-Agent": "MapMind/1.0 (portfolio project)"}
+        headers = {"User-Agent": USER_AGENT}
         resp = requests.get(NOMINATIM_URL, params=params, headers=headers, timeout=10)
         resp.raise_for_status()
         results = resp.json()
@@ -94,14 +103,17 @@ def fetch_osm_data(bbox: dict[str, float], sample_size: int = 200) -> dict[str, 
     """
 
     try:
-        resp = requests.post(
-            OVERPASS_URL,
-            data={"data": query},
-            timeout=35,
-            headers={"User-Agent": "MapMind/1.0"},
-        )
-        resp.raise_for_status()
-        data = resp.json()
+        data, last_error = None, None
+        for url in OVERPASS_URLS:
+            try:
+                resp = requests.post(url, data={"data": query}, timeout=35, headers={"User-Agent": USER_AGENT})
+                resp.raise_for_status()
+                data = resp.json()
+                break
+            except Exception as e:  # try the next server
+                last_error = e
+        if data is None:
+            raise last_error or RuntimeError("No Overpass server answered")
         elements = data.get("elements", [])
 
         roads = [e for e in elements if e.get("type") == "way"]

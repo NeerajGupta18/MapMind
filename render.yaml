@@ -1,0 +1,12 @@
+# Render Blueprint: one free Docker web service.
+services:
+  - type: web
+    name: mapmind
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: openai/gpt-oss-120b

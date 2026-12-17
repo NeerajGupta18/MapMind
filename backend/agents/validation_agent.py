@@ -7,8 +7,8 @@ import json
 import os
 from typing import Annotated, Any, TypedDict
 
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
-from langchain_openai import ChatOpenAI
+import httpx
+from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.graph import END, StateGraph
 from langgraph.graph.message import add_messages
 
@@ -43,16 +43,19 @@ class AgentState(TypedDict):
 # LLM Setup
 # ─────────────────────────────────────────────────────────────────────────────
 
-def get_llm():
-    api_key = os.environ.get("OPENAI_API_KEY") or os.environ.get("GROQ_API_KEY")
-    if os.environ.get("GROQ_API_KEY"):
-        from langchain_groq import ChatGroq
-        return ChatGroq(
-            model="llama3-8b-8192",
-            api_key=os.environ["GROQ_API_KEY"],
-            temperature=0,
-        )
-    return ChatOpenAI(model="gpt-4o-mini", temperature=0, api_key=api_key)
+def ask_llm(prompt: str) -> str:
+    """One completion through Groq's OpenAI-compatible API. Raises if no key is set."""
+    key = os.environ.get("GROQ_API_KEY")
+    if not key:
+        raise RuntimeError("GROQ_API_KEY is not set")
+    model = os.environ.get("LLM_MODEL", "openai/gpt-oss-120b")
+    body = {"model": model, "temperature": 0.2, "max_tokens": 900, "messages": [{"role": "user", "content": prompt}]}
+    if "gpt-oss" in model:
+        body["reasoning_effort"] = "low"
+    resp = httpx.post("https://api.groq.com/openai/v1/chat/completions", json=body,
+                      headers={"Authorization": f"Bearer {key}"}, timeout=40)
+    resp.raise_for_status()
+    return resp.json()["choices"][0]["message"]["content"].strip()
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -223,7 +226,7 @@ def node_llm_summary(state: AgentState) -> AgentState:
     road_breakdown = report.get("road_issue_breakdown", {})
     poi_breakdown = report.get("poi_issue_breakdown", {})
 
-    prompt = f"""You are a map data quality analyst at HERE Technologies.
+    prompt = f"""You are a map data quality analyst.
 
 Analyze this OSM validation report for {state["city"]}:
 
@@ -244,10 +247,8 @@ impact these issues would have on navigation/location applications. Keep it prof
 Do not use markdown headers or bullet points."""
 
     try:
-        llm = get_llm()
-        response = llm.invoke([HumanMessage(content=prompt)])
-        analysis_text = response.content
-    except Exception as e:
+        analysis_text = ask_llm(prompt)
+    except Exception:
         analysis_text = (
             f"Automated analysis unavailable (LLM not configured). "
             f"Overall score: {summary['overall_score']}/100. "
