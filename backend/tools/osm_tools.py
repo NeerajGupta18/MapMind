@@ -96,20 +96,26 @@ def fetch_osm_data(bbox: dict[str, float], sample_size: int = 200) -> dict[str, 
 
     bb_str = f"{min_lat},{min_lon},{max_lat},{max_lon}"
 
+    # Roads and places are output separately: with one shared limit the server sends
+    # places first, and the roads never fit.
+    half = max(1, sample_size // 2)
     query = f"""
     [out:json][timeout:30];
+    way["highway"]({bb_str});
+    out body geom {half};
     (
-      way["highway"]["name"]({bb_str});
-      way["highway"][!"name"]({bb_str});
       node["amenity"]({bb_str});
       node["name"][!"amenity"]({bb_str});
     );
-    out body geom {sample_size};
+    out body {half};
     """
 
     try:
         data, last_error = None, None
-        for url in OVERPASS_URLS:
+        # Two passes over the server list: public servers often time out for a moment.
+        for url in OVERPASS_URLS * 2:
+            if data is not None:
+                break
             try:
                 resp = requests.post(url, data={"data": query}, timeout=(8, 40), headers={"User-Agent": USER_AGENT})
                 resp.raise_for_status()
@@ -121,7 +127,6 @@ def fetch_osm_data(bbox: dict[str, float], sample_size: int = 200) -> dict[str, 
                 if "error" in remark.lower() and not body.get("elements"):
                     raise ValueError(f"{url}: {remark[:120]}")
                 data = body
-                break
             except Exception as e:  # try the next server
                 last_error = e
         if data is None:

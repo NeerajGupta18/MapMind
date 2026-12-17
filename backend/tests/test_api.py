@@ -117,4 +117,4 @@ def test_html_error_page_falls_through_to_next_server(monkeypatch):
     used = []
     monkeypatch.setattr(osm_tools.requests, "post", lambda url, **kw: (used.append(url), next(answers))[1])
     out = osm_tools.fetch_osm_data(BBOX)
-    assert out["total_pois"] == 1 and len(used) == 3
+    assert out["total_pois"] == 1 and len(used) == 3  # stops at the first good answer
